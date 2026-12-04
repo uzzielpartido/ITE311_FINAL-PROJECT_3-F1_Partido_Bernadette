@@ -19,11 +19,15 @@ if ($q !== '') {
     <input type="text" name="q" placeholder="Search title or subject" value="<?= htmlspecialchars($q) ?>">
     <button type="submit">Search</button>
   </form>
+  <?php if ($q !== ''): ?>
+    <p><?= count($results) ?> result(s) for "<?= htmlspecialchars($q) ?>"</p>
+  <?php endif; ?>
   <ul>
     <?php foreach ($results as $r): ?>
       <li><?= htmlspecialchars($r['title']) ?> (<?= htmlspecialchars($r['subject']) ?>)</li>
     <?php endforeach; ?>
   </ul>
+  <?php if ($q !== '' && !$results): ?><p>No matching tasks found.</p><?php endif; ?>
   <p><a href="index.php">&larr; Back</a></p>
 </main>
 </body>
