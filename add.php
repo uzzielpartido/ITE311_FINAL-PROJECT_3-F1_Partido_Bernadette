@@ -1,12 +1,19 @@
 <?php
 require __DIR__ . '/includes/db.php';
 $message = '';
+$error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = trim($_POST['title'] ?? '');
     $subject = trim($_POST['subject'] ?? '');
-    $stmt = db()->prepare('INSERT INTO tasks (title, subject) VALUES (?, ?)');
-    $stmt->execute([$title, $subject]);
-    $message = 'Task added!';
+    if ($title === '') {
+        $error = 'Task title is required.';
+    } elseif (strlen($title) > 100) {
+        $error = 'Task title must be 100 characters or less.';
+    } else {
+        $stmt = db()->prepare('INSERT INTO tasks (title, subject) VALUES (?, ?)');
+        $stmt->execute([$title, $subject]);
+        $message = 'Task added!';
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -17,6 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <header><h1>Add a Task</h1></header>
 <main>
   <p class="success"><?= htmlspecialchars($message) ?></p>
+  <p class="error"><?= htmlspecialchars($error) ?></p>
   <form method="post">
     <label>Task title<br><input type="text" name="title"></label><br>
     <label>Subject<br><input type="text" name="subject"></label><br>
